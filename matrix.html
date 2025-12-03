@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Matrix</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Hide scrollbars */
+            background-color: black;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="matrixCanvas"></canvas>
+
+<script>
+    // Get the canvas node and the drawing context
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // set the width and height of the canvas
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // Characters to use (Katakana + Latin + Numerals)
+    const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
+    const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const nums = '0123456789';
+
+    const alphabet = katakana + latin + nums;
+
+    // Font size and number of columns
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+
+    // An array of drops - one per column
+    // 1 = y co-ordinate of the drop (initially at the top)
+    const drops = [];
+    for(let x = 0; x < columns; x++) {
+        drops[x] = 1;
+    }
+
+    // Drawing the characters
+    function draw() {
+        // Black BG for the canvas
+        // translucent BG to show trail (opacity 0.05)
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#0F0'; // Green text
+        ctx.font = fontSize + 'px monospace';
+
+        // looping over drops
+        for(let i = 0; i < drops.length; i++) {
+            // a random chinese character to print
+            const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+            
+            // x = i*fontSize, y = value of drops[i]*fontSize
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+            // sending the drop back to the top randomly after it has crossed the screen
+            // adding a randomness to the reset to make the drops scattered on the Y axis
+            if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                drops[i] = 0;
+            }
+
+            // incrementing Y coordinate
+            drops[i]++;
+        }
+    }
+
+    // Interval handles the animation speed (33ms = ~30fps)
+    setInterval(draw, 33);
+
+    // Handle window resizing
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        // Recalculate columns if width changes
+        const newColumns = canvas.width / fontSize;
+        // If wider, add new drops; if narrower, we just ignore extra drops
+        if (newColumns > drops.length) {
+            for (let x = drops.length; x < newColumns; x++) {
+                drops[x] = Math.random() * -100; // Start them off screen
+            }
+        }
+    });
+
+</script>
+</body>
+</html>
